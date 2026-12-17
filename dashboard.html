@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroPulse Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <div class="timezone-note">
+    <h3>🕓 Time Zone Converter</h3>
+    <ul id="tz-times">
+      <li>🌎 UTC: ...</li>
+      <li>🇺🇸 CST (Chicago): ...</li>
+      <li>🇺🇸 EST (New York): ...</li>
+      <li>🇪🇺 CET (Paris): ...</li>
+      <li>🇮🇳 IST (Delhi): ...</li>
+      <li>🇯🇵 JST (Tokyo): ...</li>
+    </ul>
+  </div>
+
+  <div class="home-toggle">
+    <button id="explore-tab" class="active-toggle">🌌 Explore</button>
+    <button id="learn-tab">📚 Learn</button>
+  </div>
+
+  <!-- 🌌 EXPLORE DASHBOARD -->
+  <div class="container">
+    <h1>AstroPulse ☀️</h1>
+    <p class="subtext">Live Space Weather Alert System</p>
+
+    <div class="tabs">
+      <button class="tab-btn" data-tab="overview">🌍 Overview</button>
+      <button class="tab-btn" data-tab="kp">🌌 Kp Index</button>
+      <button class="tab-btn" data-tab="solarwind">💨 Solar Wind</button>
+      <button class="tab-btn" data-tab="flares">☀️ Solar Flares</button>
+      <button class="tab-btn" data-tab="timeline">📊 Timeline</button>
+      <button class="tab-btn" data-tab="iss">🛰️ ISS Location</button>
+    </div>
+
+    <div id="overview" class="tab-content">
+      <h2>Mission Status: <span id="alert-level">Analyzing...</span></h2>
+      <p id="recommendation">Awaiting real-time data...</p>
+    </div>
+
+    <div id="kp" class="tab-content" style="display:none">
+      <h2>Kp Index</h2>
+      <p id="risk">Risk: Loading...</p>
+      <p id="kp-index">Current Kp Index: Loading...</p>
+      <p id="details">...</p>
+    </div>
+
+    <div id="solarwind" class="tab-content" style="display:none">
+      <div id="solarwind-output">Loading solar wind data...</div>
+
+    </div>
+
+    <div id="flares" class="tab-content" style="display:none">
+      <div id="flare-output">Loading flare data...</div>
+    </div>
+
+    <div id="timeline" class="tab-content" style="display:none">
+      <h2>Kp Index Timeline 📊</h2>
+      <div id="timeline-list">Loading timeline data...</div>
+    </div>
+
+    <div id="iss" class="tab-content" style="display:none">
+      <h2>Real-Time ISS Location 🛰️</h2>
+      <div id="iss-map"></div>
+      <p id="iss-coords">Fetching ISS coordinates...</p>
+      <p id="iss-location-detail">...</p>
+    </div>
+
+    <p id="cst-time"></p>
+  </div>
+
+  <!-- 📘 LEARN MODE -->
+  <div class="container learn-container" style="display: none;">
+    <h1>AstroPulse 📘 Learn Mode</h1>
+    <p class="subtext">Understand space weather and its effects</p>
+
+    <div class="tabs">
+      <button class="learn-btn" data-learn="learn-kp">🌌 Kp Index</button>
+      <button class="learn-btn" data-learn="learn-solarwind">💨 Solar Wind</button>
+      <button class="learn-btn" data-learn="learn-flares">☀️ Solar Flares</button>
+      <button class="learn-btn" data-learn="learn-timeline">📊 Kp Timeline</button>
+      <button class="learn-btn" data-learn="learn-iss">🛰️ ISS Location</button>
+    </div>
+
+    <div id="learn-kp" class="learn-content">The Kp index is a scale from 0 to 9 that measures geomagnetic activity based on changes in Earth's magnetic field. High Kp values may indicate geomagnetic storms, which can affect satellites and astronauts.</div>
+    <div id="learn-solarwind" class="learn-content" style="display:none;">Solar wind is a stream of charged particles released from the Sun. High-speed solar winds can increase space weather risk, particularly during periods of strong magnetic disturbance (low Bz).</div>
+    <div id="learn-flares" class="learn-content" style="display:none;">Solar flares are bursts of radiation from the Sun’s surface. They're classified by strength (C, M, X) and can disrupt communications and pose radiation risks to space missions.</div>
+    <div id="learn-timeline" class="learn-content" style="display:none;">The Kp index timeline shows how geomagnetic activity has changed over time. It helps forecast space weather events like auroras and alerts for spacewalk safety.</div>
+    <div id="learn-iss" class="learn-content" style="display:none;">The ISS orbits Earth about every 90 minutes. Tracking its real-time location helps monitor when it's passing over areas affected by space weather conditions.</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

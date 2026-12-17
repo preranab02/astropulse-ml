@@ -1,0 +1,18 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Downloaded NOAA observations and cached datasets
+data/*.csv
+
+# Trained ML artifacts and run-specific outputs
+models/kp_hgb_regressor.joblib
+results/*.json
+results/*.csv
+
+# Preserve directory placeholders
+!data/.gitkeep
+!results/.gitkeep
