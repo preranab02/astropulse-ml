@@ -10,10 +10,10 @@ The ML component predicts the next 3-hour planetary Kp observation from Kp value
 
 **NOAA/NCEI Kp and Ap annual index files (1932–2017)**
 
-- Dataset directory: https://www.ngdc.noaa.gov/stp/space-weather/geomagnetic-data/INDICES/KP_AP/
-- NOAA/NCEI dataset description: https://www.ncei.noaa.gov/products/geomagnetic-indices
-- Data format documentation: https://www.ngdc.noaa.gov/stp/space-weather/geomagnetic-data/INDICES/KP_AP/kp_ap.fmt
-- Read-me: https://www.ngdc.noaa.gov/stp/space-weather/geomagnetic-data/INDICES/KP_AP/read-me.txt
+- Dataset directory: [NOAA/NCEI Kp and Ap archive](https://www.ngdc.noaa.gov/stp/space-weather/geomagnetic-data/INDICES/KP_AP/)
+- NOAA/NCEI dataset description: [Geomagnetic Indices](https://www.ncei.noaa.gov/products/geomagnetic-indices)
+- Data format documentation: [Kp/Ap format](https://www.ngdc.noaa.gov/stp/space-weather/geomagnetic-data/INDICES/KP_AP/kp_ap.fmt)
+- Read-me: [Archive read-me](https://www.ngdc.noaa.gov/stp/space-weather/geomagnetic-data/INDICES/KP_AP/read-me.txt)
 
 The archive contains daily records with eight 3-hour planetary Kp measurements. The script downloads the annual files and expands them into a timestamped 3-hour time series. NOAA's format documentation describes Kp as a planetary geomagnetic activity index derived from observations at a network of geomagnetic observatories. The underlying Kp/Ap values are supplied by GFZ German Research Centre for Geosciences and distributed by NOAA/NCEI.
 
@@ -23,7 +23,9 @@ The completed experiment processed **92,544 historical observations**.
 
 ### Forecasting design
 
-At observation time `t`, the model uses Kp at `t` and earlier observations to predict Kp at `t + 3 hours`. Features include:
+At observation time `t`, the model uses Kp at `t` and earlier observations to predict Kp at `t + 3 hours`.
+
+Features include:
 
 - Recent Kp lags (3-hour, 6-hour, 9-hour, 12-hour, 24-hour, 48-hour, 3-day and 6-day lags).
 - Rolling Kp mean, standard deviation and maximum over recent windows.
@@ -33,7 +35,7 @@ The target is shifted one observation into the future. No future Kp measurement 
 
 ### Chronological evaluation
 
-| Split | Period | Role |
+| **Split** | **Period** | **Role** |
 |---|---|---|
 | Training | 1932–2011 | Model fitting and time-series cross-validation |
 | Validation | 2012–2014 | Later-period model check |
@@ -47,15 +49,15 @@ The primary model is `HistGradientBoostingRegressor`, with hyperparameters selec
 
 It is evaluated against:
 
-1. **Persistence baseline:** predict that the next Kp value will equal the most recently observed Kp value.
-2. **Rolling-mean baseline:** predict using the mean of the latest eight Kp observations.
-3. **Training-mean baseline:** predict using the mean Kp from the development period.
+1. **Persistence baseline:** Predict that the next Kp value will equal the most recently observed Kp value.
+2. **Rolling-mean baseline:** Predict using the mean of the latest eight Kp observations.
+3. **Training-mean baseline:** Predict using the mean Kp from the development period.
 
 Metrics reported for each are:
 
-- **MAE:** mean absolute error, in Kp units.
-- **RMSE:** root mean squared error, in Kp units.
-- **R²:** coefficient of determination.
+- **MAE:** Mean absolute error, in Kp units.
+- **RMSE:** Root mean squared error, in Kp units.
+- **R²:** Coefficient of determination.
 
 The report also includes MAE skill relative to the persistence baseline and permutation feature importance. A positive skill score means the model's MAE is lower than persistence; a negative score means persistence performed better.
 
@@ -63,13 +65,13 @@ The report also includes MAE skill relative to the persistence baseline and perm
 
 The model was evaluated on the held-out 2015–2017 test period.
 
-| Metric | Gradient Boosting Model | Persistence Baseline |
+| **Metric** | **Gradient Boosting Model** | **Persistence Baseline** |
 |---|---:|---:|
 | MAE | **0.634** | 0.663 |
 | RMSE | **0.818** | 0.884 |
 | R² | **0.635** | 0.574 |
 
-The model achieved approximately **4.45% lower MAE** than the persistence baseline.
+The model achieved approximately **4.4% lower MAE** than the persistence baseline.
 
 This represents a measurable but modest improvement over a simple forecasting approach. The result demonstrates that the model added predictive value on this test period, although further evaluation would be needed to establish whether the improvement generalizes to other periods or forecasting conditions.
 
@@ -86,3 +88,63 @@ macOS/Linux:
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+```
+
+Windows:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 2. Install dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements-ml.txt
+pip install pytest
+```
+
+### 3. Run the tests
+
+```bash
+python -m pytest -v
+```
+
+### 4. Train and evaluate the model
+
+```bash
+python ml/train_kp_forecaster.py
+```
+
+Optional arguments:
+
+```bash
+python ml/train_kp_forecaster.py --refresh
+python ml/train_kp_forecaster.py --search-iterations 5
+```
+
+## Generated outputs
+
+The training script generates:
+
+| **File** | **Description** |
+|---|---|
+| `models/kp_hgb_regressor.joblib` | Trained gradient boosting model |
+| `results/kp_evaluation.json` | Evaluation metrics and experiment metadata |
+| `results/kp_test_predictions.csv` | Actual and predicted test-period Kp values |
+| `results/kp_feature_importance.csv` | Permutation feature importance |
+
+The trained model and evaluation outputs are included in the repository. The raw historical NOAA dataset is downloaded and processed locally and is not included in Git.
+
+## Existing EVA classifier
+
+The original EVA safety-classification model is preserved separately in `models/eva_safety_model.pkl`. The Kp forecasting experiment is an additional machine-learning component and does not replace the original dashboard functionality.
+
+## Limitations
+
+- The model predicts planetary Kp, not solar flare intensity.
+- The forecast horizon is one 3-hour observation ahead.
+- The predictors use historical Kp values rather than solar-wind measurements.
+- The evaluation uses a chronological holdout, with observed test-period values becoming available as lag features in subsequent predictions.
+- Performance improvements over persistence are modest and should not be interpreted as evidence of operational forecasting reliability.
